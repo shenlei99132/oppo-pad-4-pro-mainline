@@ -34,7 +34,7 @@ Android 的 `userdata` 保留 32 GiB，位于磁盘前部；两个 Linux 分区�
 分区必须在 RAM 桌面里做（正常 Android 无法卸载 userdata）：
 
 ```sh
-fastboot -s "$SERIAL" boot setup-boot-auth.img
+fastboot -s "$SERIAL" boot artifacts/installer/setup-boot-auth.img
 ```
 
 RAM 镜像会：
@@ -72,7 +72,8 @@ sgdisk --typecode=15:<原type> /dev/sda
 sgdisk --partition-guid=15:<原PARTUUID> /dev/sda
 ```
 
-然后用上游脚本切分（脚本会自动保留 Android 末尾空间）：
+然后用上游脚本切分（脚本会自动保留 Android 末尾空间）。脚本来源是本仓库的
+`upstream/tools/prepare-dualboot.py`（已打 OPD2409 补丁），RAM 镜像通常把它放在 `/run/`：
 
 ```sh
 python3 /run/prepare-dualboot.py --android-gib 32          # 只打印方案

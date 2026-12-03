@@ -7,17 +7,18 @@
 
 ## 路径 A：install.py
 
-前提：Android 能正常启动、USB 调试已开、root 已授权 Shell（Magisk 用 `/debug_ramdisk/su`，KSU 用 `su`）。
+前提：Android 能正常启动、USB 调试已开、root 已授权 Shell。本仓库的 `upstream/tools/install.py` 使用 `su`（KernelSU）；如果改用 Magisk，把该文件的 `'su'` 换成 `'/debug_ramdisk/su'`。
 
 ```sh
+# 在仓库根目录执行
 export SERIAL=<序列号>
 export WORK=$PWD/out/install-device
 
-python3 tools/install.py --serial "$SERIAL" --work "$WORK" --phase check-device
-python3 tools/install.py --serial "$SERIAL" --work "$WORK" --phase backup
-python3 tools/install.py --serial "$SERIAL" --work "$WORK" --phase prepare \
+python3 upstream/tools/install.py --serial "$SERIAL" --work "$WORK" --phase check-device
+python3 upstream/tools/install.py --serial "$SERIAL" --work "$WORK" --phase backup
+python3 upstream/tools/install.py --serial "$SERIAL" --work "$WORK" --phase prepare \
   --rootfs /path/to/rootfs.squashfs
-python3 tools/install.py --serial "$SERIAL" --work "$WORK" --phase install --erase-linux
+python3 upstream/tools/install.py --serial "$SERIAL" --work "$WORK" --phase install --erase-linux
 ```
 
 阶段说明：
@@ -41,13 +42,19 @@ python3 tools/install.py --serial "$SERIAL" --work "$WORK" --phase install --era
 主机：
 
 ```sh
-python3 -m http.server 8088 --bind 0.0.0.0 --directory /path/to/release
+# 主机（仓库根目录）：先把 Release 的三卷合并成 out/rootfs/rootfs.squashfs
+mkdir -p out/rootfs && cd out/rootfs
+cat ubuntu-pad2pro-v0.12.2-rootfs.squashfs.part0 \
+    ubuntu-pad2pro-v0.12.2-rootfs.squashfs.part1 \
+    ubuntu-pad2pro-v0.12.2-rootfs.squashfs.part2 > rootfs.squashfs
+cd ../..
+python3 -m http.server 8088 --bind 0.0.0.0 --directory out/rootfs
 ```
 
 设备：
 
 ```sh
-fastboot -s "$SERIAL" boot setup-boot-auth.img
+fastboot -s "$SERIAL" boot artifacts/installer/setup-boot-auth.img
 ```
 
 RAM 桌面启动后，主机配置 NCM 并 SSH：

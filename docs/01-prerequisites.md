@@ -41,9 +41,11 @@ sgdisk --version
 本仓库已内置上游源码快照（`upstream/`，提交 `0d1d32e`，已应用 OPD2409 补丁），**无需克隆上游**即可复现：
 
 ```sh
-cd upstream
-python3 tools/install.py --help
+# 在仓库根目录
+python3 upstream/tools/install.py --help
 ```
+
+> 所有后续命令中的 `upstream/tools/...` 都指本仓库自带的快照路径（相对于仓库根目录），不要再用外部 clone。
 
 快照来源、修改内容与同步方法见 [upstream/UPSTREAM.md](../upstream/UPSTREAM.md)。
 
@@ -60,14 +62,16 @@ git apply /path/to/patches/opd2409-support.patch
 
 | 文件 | 修改 |
 |---|---|
+| 文件（`upstream/` 内） | 修改 |
+|---|---|
 | `tools/prepare-dualboot.py` | 接受 `prjname=24924`；磁盘下限从 450 GiB 放宽到 200 GiB；取消 userdata 起始扇区硬编码，改为"userdata 必须是最后一个分区" |
 | `packaging/installation.json` | 加入 OPD2409 固件指纹 |
-| `tools/install.py` | 取消 `ro.product.model == OPD2413` 检查；`su` 路径改为 `/debug_ramdisk/su` |
+| `tools/install.py` | 取消 `ro.product.model == OPD2413` 检查；root 命令使用 `su`（KernelSU） |
 
 需要准备的镜像：
 
-- `setup-boot-auth.img`：`fastboot boot` 进入 RAM 桌面的镜像（上游发布）。
-- `rootfs.squashfs`：Ubuntu 根系统（本机约 4.4 GB）。
+- `setup-boot-auth.img`：`fastboot boot` 进入 RAM 桌面的镜像（本仓库 `artifacts/installer/`）。
+- `rootfs.squashfs`：Ubuntu 根系统（本机约 4.4 GB，见 `artifacts/README.md` 的 Release 分卷）。
 - 释放镜像：内核 `6.6.89-Gold_bug`，KMI `android15-6.6`。
 
 > 上游发布的是 OPD2413 适配版；OPD2409 必须使用打好补丁后重新生成的安装脚本与镜像。镜像本体（kernel/rootfs）在 OPD2409 上可复用，但启动参数、分区号、设备树需要按本机调整。

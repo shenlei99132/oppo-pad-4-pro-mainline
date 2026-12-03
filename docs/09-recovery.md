@@ -27,7 +27,8 @@ sudo systemctl reboot -i
 进入 Fastboot（工程 ABL 下稳定），用安装阶段的工作目录：
 
 ```sh
-python3 tools/install.py --serial "$SERIAL" --work "$WORK" --phase restore-android
+# 在仓库根目录执行
+python3 upstream/tools/install.py --serial "$SERIAL" --work "$WORK" --phase restore-android
 ```
 
 或手动刷回备份：

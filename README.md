@@ -87,14 +87,12 @@
 # 0. 电脑（Linux，本文 Debian 13）安装 platform-tools、sgdisk、python3、docker(rootful)+binfmt
 # 1. 解锁 Bootloader，刷入工程 ABL，确认 fastboot 稳定（docs/02）
 # 2. 全量备份分区表与启动镜像到离线介质（docs/02）
-# 3. 打补丁并构建/获取上游 v0.12.2 镜像（docs/03）
-git clone https://github.com/yzddmr6/onepluspad-2pro-mainline.git
-cd onepluspad-2pro-mainline && git checkout 0d1d32e
-git apply /path/to/patches/opd2409-support.patch
-
+# 3. 源码与镜像都用本仓库自带的，不依赖外部仓库：
+#    upstream/tools/   安装器、分区脚本（已打 OPD2409 补丁）
+#    artifacts/        本机验证过的镜像与 KernelSU 物料
 # 4. 进入 RAM 桌面，准备分区（本例 Android 保留 32 GiB）
-fastboot -s "$SERIAL" boot setup-boot-auth.img
-python3 prepare-dualboot.py --android-gib 32 --erase-android
+fastboot -s "$SERIAL" boot artifacts/installer/setup-boot-auth.img
+python3 /run/prepare-dualboot.py --android-gib 32 --erase-android
 
 # 5. 安装 Ubuntu（二选一：install.py 或手动 HTTP+tar 还原，见 docs/04）
 # 6. 刷入 KernelSU 修补后的 init_boot（docs/05）
