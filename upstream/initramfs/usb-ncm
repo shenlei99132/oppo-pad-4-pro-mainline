@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Bring up an NCM gadget on the mainline kernel (devtmpfs populates /dev).
+set -e
+export PATH=/bin
+/usr/libexec/erhai-ncm prepare
+udc=
+for iteration in 1 2 3 4 5 6 7 8 9 10; do
+	set -- /sys/class/udc/*
+	if [ -e "$1" ]; then
+		[ "$#" -eq 1 ] || { echo 'Ambiguous UDC'; exit 1; }
+		udc=${1##*/}
+		break
+	fi
+	sleep 1
+done
+[ -n "$udc" ] || { echo 'No UDC'; exit 1; }
+/usr/libexec/erhai-ncm start
+udhcpd /run/erhai-debug/udhcpd.conf

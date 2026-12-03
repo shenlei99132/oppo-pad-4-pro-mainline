@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Released kernel packages call this hook after selecting a boot image.
+exec systemd-tmpfiles --create erhai-kernel-retention.conf

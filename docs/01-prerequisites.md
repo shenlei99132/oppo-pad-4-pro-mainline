@@ -38,10 +38,21 @@ sgdisk --version
 
 ## 上游源码与镜像
 
+本仓库已内置上游源码快照（`upstream/`，提交 `0d1d32e`，已应用 OPD2409 补丁），**无需克隆上游**即可复现：
+
+```sh
+cd upstream
+python3 tools/install.py --help
+```
+
+快照来源、修改内容与同步方法见 [upstream/UPSTREAM.md](../upstream/UPSTREAM.md)。
+
+如果需要对照原始上游或跟进新版本：
+
 ```sh
 git clone https://github.com/yzddmr6/onepluspad-2pro-mainline.git
 cd onepluspad-2pro-mainline
-git checkout 0d1d32e        # v0.12.2 对应的提交
+git checkout 0d1d32e
 git apply /path/to/patches/opd2409-support.patch
 ```
 

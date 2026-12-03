@@ -1,0 +1,8 @@
+Package: erhai-release-notifier
+Version: @VERSION@
+Architecture: all
+Maintainer: @MAINTAINER@
+Installed-Size: @INSTALLED_SIZE@
+Section: oldlibs
+Priority: optional
+Description: Transitional package for Ubuntu Software Updater

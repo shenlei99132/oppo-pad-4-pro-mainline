@@ -155,6 +155,7 @@ artifacts/                       本机验证过的镜像与工具（见 artifac
   module/erhai-switch-v0.12.2.zip
   gpt/erhai-gpt-backup.{bin,json}
   SHA256SUMS
+upstream/                        上游完整源码快照 @0d1d32e + OPD2409 补丁（见 UPSTREAM.md）
 patches/
   opd2409-support.patch          上游 v0.12.2 的 OPD2409 适配
 tools/
