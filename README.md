@@ -8,7 +8,8 @@
 
 > **本仓库包含本机验证过的启动镜像与 KernelSU 物料（见 [artifacts/](artifacts/README.md)），但刻意不包含：工程版 `abl.img`、`persist`/`metadata`、用户数据、设备属性转储。** 工程 ABL 是唯一的救砖凭据，只保留在离线介质中。
 >
-> `rootfs.squashfs`（4.45 GB）超过 GitHub 单文件 100 MiB 限制，未入库；请从上游发布获取，或参考 docs/04 的两条安装路径。
+> `rootfs.squashfs`（4.45 GB）超过 GitHub 单文件 100 MiB 限制，未直接入库；已切分为三卷放在
+> [Release `rootfs-v0.12.2`](https://github.com/shenlei99132/oppo-pad-4-pro-mainline/releases/tag/rootfs-v0.12.2)，合并与校验方法见 [artifacts/README.md](artifacts/README.md)。
 
 ---
 

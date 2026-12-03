@@ -30,9 +30,30 @@
 | 文件 | 原因 |
 |---|---|
 | 工程版 `abl.img` | 救砖凭据，按约定不公开 |
-| `rootfs.squashfs`（4.45 GB） | 超过 GitHub 单文件 100 MiB 限制；请从上游发布获取 |
 | `persist.img` / `metadata.img` | 设备唯一校准/元数据 |
 | 用户数据、设备属性转储 | 隐私 |
+
+## rootfs（通过 Release 提供）
+
+`rootfs.squashfs` 共 4.45 GB，超过 Git 单文件限制，因此按 2 GB 以内切分为三卷，放在
+[Release `rootfs-v0.12.2`](https://github.com/shenlei99132/oppo-pad-4-pro-mainline/releases/tag/rootfs-v0.12.2)。
+
+```sh
+cat ubuntu-pad2pro-v0.12.2-rootfs.squashfs.part0 \
+    ubuntu-pad2pro-v0.12.2-rootfs.squashfs.part1 \
+    ubuntu-pad2pro-v0.12.2-rootfs.squashfs.part2 > rootfs.squashfs
+
+sha256sum rootfs.squashfs
+# 50476a50a792fd21eca27264ceb49347b67504e492703fb4577205de6e4da450
+```
+
+分卷校验值（来自上游 `SHA256SUMS`）：
+
+| 文件 | SHA-256 |
+|---|---|
+| part0 | `380533c93221165a7e4a5d7758e0011db8fdb815594b298055450d137550bbf3` |
+| part1 | `1ed5114d096aac2cd814f39b68ef657389f18c6098c76f47da978a543e6dd83e` |
+| part2 | `58ab4ed240f0097f7698ca57acb7172b74201b55c5bdea3e3d7dd2b899726e4a` |
 
 ## 用法
 
