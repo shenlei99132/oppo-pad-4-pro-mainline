@@ -1,5 +1,19 @@
 # Ubuntu 26.04 on OPPO Pad 4 Pro (OPD2409 / erhai)
 
+> **致谢上游作者**
+>
+> 本项目完全建立在上游移植成果之上：原作者 **[yzddmr6](https://github.com/yzddmr6)** 完成了 erhai（SM8750）平台的内核补丁、设备驱动、主线 Linux 移植与安装工具链：
+> [onepluspad-2pro-mainline](https://github.com/yzddmr6/onepluspad-2pro-mainline) · [linux-sm8750](https://github.com/yzddmr6/linux-sm8750) · 小红书 [@yzddmr6](https://xhslink.cn/o/7ioJZ8wAado)
+>
+> 本仓库只新增 OPD2409 适配、KernelSU 集成与双系统切换模块。**如果这个项目帮到了你，请优先打赏上游作者**；也欢迎关注公众号「熵减矩阵」。
+>
+> <p align="center">
+>   <img src="docs/images/sponsor-wechat.png" width="240" alt="上游作者微信赞赏码">
+>   <img src="docs/images/wechat-official-account.png" width="240" alt="公众号：熵减矩阵">
+> </p>
+>
+> <p align="center">左：微信赞赏码　右：公众号「熵减矩阵」</p>
+
 在 **OPPO Pad 4 Pro（OPD2409，代号 erhai，SM8750P，256 GB）** 上安装 Ubuntu Desktop 26.04，与 Android 组成双系统；Android 侧使用 KernelSU 获取 root，通过模块一键切换系统。
 
 本仓库是完整的实机移植记录：原理、分区方案、安装步骤、KernelSU 集成、双系统切换模块、已知坑与救砖流程。所有参数均来自一台真实设备并经过双系统往返验证。
