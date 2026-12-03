@@ -1,0 +1,7 @@
+out/
+device-backup/
+*.squashfs
+*.part*
+
+# artifacts/ 是刻意纳入仓库的镜像与工具（见 artifacts/README.md）
+!artifacts/**

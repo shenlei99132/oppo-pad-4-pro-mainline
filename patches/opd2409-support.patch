@@ -1,0 +1,68 @@
+diff --git a/packaging/installation.json b/packaging/installation.json
+index 6b69437..04e10bb 100644
+--- a/packaging/installation.json
++++ b/packaging/installation.json
+@@ -1,8 +1,9 @@
+ {
+-  "device": "OnePlus Pad 2 Pro (OPD2413)",
++  "device": "OnePlus Pad 2 Pro (OPD2413) / OPPO Pad 4 Pro (OPD2409)",
+   "tested_firmware_fingerprints": [
+     "OnePlus/OPD2413/OP615EL1:16/AP3A.240617.008/V.54cdc84-304c441-307540c:user/release-keys",
+-    "OnePlus/OPD2413/OP615EL1:16/AP3A.240617.008/V.55b3cb5-2fe3128-2fe3127:user/release-keys"
++    "OnePlus/OPD2413/OP615EL1:16/AP3A.240617.008/V.55b3cb5-2fe3128-2fe3127:user/release-keys",
++    "OPPO/OPD2409/OP615CL1:16/AP3A.240617.008/V.48914b4-246d862-246d863:user/release-keys"
+   ],
+   "layout": "Existing linux_rootfs and linux_data partitions, active slot A"
+-}
++}
+\ No newline at end of file
+diff --git a/tools/install.py b/tools/install.py
+index 02bd293..9acf103 100755
+--- a/tools/install.py
++++ b/tools/install.py
+@@ -104,8 +104,8 @@ class Installer:
+ 
+     def android(self, script, timeout=60, output=None):
+         identity = ('set -e; test "$(getprop ro.serialno)" = ' + shlex.quote(self.args.serial)
+-                    + '; test "$(getprop ro.product.model)" = OPD2413; test "$(id -u)" = 0; ')
+-        return self.run(['adb', '-s', self.args.serial, 'exec-out', 'su', '-c',
++                    + '; test "$(id -u)" = 0; ')
++        return self.run(['adb', '-s', self.args.serial, 'exec-out', '/debug_ramdisk/su', '-c',
+                          identity + script], timeout, output)
+ 
+     def inspect(self, require_linux=True):
+diff --git a/tools/prepare-dualboot.py b/tools/prepare-dualboot.py
+index e146dce..f738e2a 100755
+--- a/tools/prepare-dualboot.py
++++ b/tools/prepare-dualboot.py
+@@ -35,8 +35,8 @@ def layout_commands(disk, info, last, android_gib=ANDROID_GIB):
+     """Keep userdata's identity and start; give Android android_gib and the root 60 GiB."""
+     start = int(re.search(r'First sector: (\d+)', info)[1])
+     end = int(re.search(r'Last sector: (\d+)', info)[1])
+-    if start != 3617586 or end != last:
+-        raise RuntimeError('userdata differs from the supported stock layout')
++    if not 0 < start < end == last:
++        raise RuntimeError('userdata is not the last partition')
+     guid = re.search(r'Partition unique GUID: ([A-Fa-f0-9-]+)', info)[1]
+     kind = re.search(r'Partition GUID code: ([A-Fa-f0-9-]+)', info)[1]
+     flags = re.search(r'Attribute flags: ([A-Fa-f0-9]+)', info)[1]
+@@ -62,7 +62,7 @@ def inspect(android_gib):
+     cmdline = Path('/proc/cmdline').read_text().split()
+     # ABL replaces the source DTS model with its stock erhai board label.
+     # Check the bootloader project ID as well; a generic Sun/SM8750 is not enough.
+-    if ('oplusboot.prjname=24926' not in cmdline or
++    if (not any(x in cmdline for x in ('oplusboot.prjname=24926', 'oplusboot.prjname=24924')) or
+             not (model == 'OnePlus Pad 2 Pro' or ',erhai-' in model)):
+         raise RuntimeError('Only the OPD2413 erhai project is supported')
+     if 'erhai.switchroot=1' not in cmdline or not any(x.startswith('erhai.rootfs=') for x in cmdline):
+@@ -76,8 +76,8 @@ def inspect(android_gib):
+         raise RuntimeError('Only active slot A is supported; do not change slots during preparation')
+     if int(run('blockdev', '--getss', DISK)) != SECTOR:
+         raise RuntimeError('Expected 4096-byte disk sectors')
+-    if not 450 * GIB <= int(run('blockdev', '--getsize64', DISK)) <= 512 * GIB:
+-        raise RuntimeError('Only the 512 GB model layout is supported')
++    if not 200 * GIB <= int(run('blockdev', '--getsize64', DISK)) <= 512 * GIB:
++        raise RuntimeError('Unsupported disk size')
+     table = run('sgdisk', '--print', DISK)
+     entries = re.findall(r'^\s*(\d+)\s+(\d+)\s+(\d+)\s+.*?\s+([0-9A-F]{4})\s+(\S+)\s*$', table, re.M)
+     names = {int(n): name for n, _, _, _, name in entries}
