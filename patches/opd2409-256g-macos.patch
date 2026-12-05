@@ -1,8 +1,8 @@
 diff --git a/boards/erhai/board.toml b/boards/erhai/board.toml
-index 2ecdf41..1e0bad4 100644
+index c86cefd..779ae57 100644
 --- a/boards/erhai/board.toml
 +++ b/boards/erhai/board.toml
-@@ -473,21 +473,18 @@ memory = "paged"
+@@ -493,21 +493,18 @@ memory = "paged"
  mapped_cap_mib = 7168
  render_reserve_mib = 1536
  
@@ -30,7 +30,7 @@ index 2ecdf41..1e0bad4 100644
  usb_vendor = "0x1d6b"
  usb_product = "0x0104"
  
-@@ -585,6 +582,7 @@ type = "19BD2752-DBDE-477E-AB4E-4E5F8246FFC1"
+@@ -605,29 +602,7 @@ type = "19BD2752-DBDE-477E-AB4E-4E5F8246FFC1"
  [[installer.protected]]
  number = 14
  first = 369388
@@ -38,12 +38,34 @@ index 2ecdf41..1e0bad4 100644
 +last = 3643623
  name = "super"
  type = "89A12DE1-5E41-4CB3-8B4C-B1441EB5DA38"
-+
+ 
+-[boot.stage0]
+-# First 4 KiB page of the 7 MiB cvp carveout (0x9cb00000, Linux sm8750-erhai.dts),
+-# mapped uncached in UEFI PIL_Reserved: +0x00 request, +0x40 handoff, +0x80 guard.
+-mailbox_base = 0x9cb00000
+-# The unlocked board ABL places Linux at this base, then the initrd and live DTB
+-# descend from the end of its boot window. Values are independent of v2 legacy load hints.
+-kernel_load = 0xa8000000
+-initrd_top = 0xb7fff000
+-dtb_window = 0x201000
+-# boot_a capacity, 96 MiB: avb.partitions.boot.partition_size in the Ubuntu kernel manifest.
+-boot_bytes = 0x6000000
+-# Stock Erhai ABL /chosen/bootargs tokens for off-mode charging and recovery.
+-charger_bootargs = ["oplusboot.mode=charger", "androidboot.mode=charger"]
+-recovery_bootargs = ["oplusboot.mode=recovery", "androidboot.mode=recovery"]
+-
+-[boot.menu]
+-# Linux pmk8550.dtsi: nvmem-reboot-mode cell pmk8550_sdam_2 (SID 0, 0x7100) reboot-reason@48,
+-# bits <1 7>; mode-bootloader = <0x02>.
+-reboot_reason_ppid = 0x071
+-reboot_reason_offset = 0x48
+-reboot_reason_shift = 1
+-reboot_mode_bootloader = 0x02
 diff --git a/tools/installer/main.py b/tools/installer/main.py
-index 2bd217b..17a74b6 100644
+index 54e22bc..8b472f6 100644
 --- a/tools/installer/main.py
 +++ b/tools/installer/main.py
-@@ -104,7 +104,7 @@ class Installer:
+@@ -134,7 +134,7 @@ class Installer:
          raw = self.channel.run('installer-device inspect')
          model = re.search(r'^MODEL=(.*)$', raw, re.M)
          cmdline = re.search(r'^CMDLINE=(.*)$', raw, re.M)
